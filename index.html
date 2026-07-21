@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Wubber POS" />
+<title>Wubber POS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap');
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #3D6690; }
+  body {
+    font-family: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+    color: #26374A;
+    padding: 16px;
+    padding-bottom: 40px;
+    min-height: 100vh;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, textarea, select { font-family: inherit; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid #FDE9A6;
+    outline-offset: 2px;
+  }
+  .heading { font-family: 'Baloo 2', sans-serif; }
+  .wrap { max-width: 1160px; margin: 0 auto; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+  }
+  .logo {
+    background: #FBF3D6; border: 3px solid #A9D3EA; border-radius: 14px;
+    padding: 5px 14px; font-weight: 800; font-size: 22px; color: #3D6690;
+    box-shadow: 0 3px 0 #A9D3EA;
+  }
+  .headerRight { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255,255,255,0.12); color: #F3F8FC; font-size: 12.5px;
+    font-weight: 700; padding: 7px 12px; border-radius: 10px; border: none;
+  }
+  .pill.active { background: #A9D3EA; color: #20425F; }
+
+  h1.title {
+    color: #fff; font-size: 26px; font-weight: 800; margin: 4px 0 14px;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.15);
+  }
+
+  .grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .sticky { position: static !important; } }
+
+  .field-card {
+    background: #FDFBF3; border-radius: 16px; padding: 16px; margin-bottom: 16px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+  }
+  label.label { display: block; font-size: 12.5px; font-weight: 700; color: #5A5A48; margin-bottom: 6px; }
+  input[type="text"], textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 2px solid #E4DCC3;
+    font-size: 15px; font-weight: 600; color: #26374A; background: #fff;
+  }
+  textarea { resize: vertical; min-height: 56px; }
+
+  .toggle-row { display: flex; gap: 8px; margin-top: 4px; }
+  .toggle-btn {
+    flex: 1; padding: 10px 0; border-radius: 10px; border: 2px solid #E4DCC3;
+    background: #fff; font-weight: 700; font-size: 13.5px; color: #5A5A48;
+  }
+  .toggle-btn.selected { background: #3D6690; border-color: #3D6690; color: #fff; }
+
+  .flavors { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap: 14px; }
+  .flavor-card {
+    background: #FBF0C4; border-radius: 18px; padding: 16px 14px 14px; position: relative;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12); border: 3px solid transparent;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .flavor-card.has-qty { border-color: #3D6690; }
+  .flavor-card:hover { transform: translateY(-2px); }
+  .flavor-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .price-pill { background: #A9D3EA; color: #20425F; font-weight: 800; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; }
+  .flavor-card h3 { color: #3D6690; font-size: 17.5px; font-weight: 800; margin: 8px 0 5px; }
+  .flavor-card p { font-size: 12px; color: #4A4230; line-height: 1.4; margin: 0 0 12px; min-height: 44px; }
+  .add-btn { width: 100%; background: #3D6690; color: #fff; border: none; border-radius: 10px; padding: 10px 0; font-weight: 800; font-size: 13.5px; }
+  .qty-row { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 10px; padding: 6px 8px; }
+  .qty-btn { border: none; width: 30px; height: 30px; border-radius: 8px; font-size: 17px; font-weight: 800; }
+  .qty-minus { background: #EADFAF; color: #3D6690; }
+  .qty-plus { background: #3D6690; color: #fff; }
+
+  .cart-panel { background: #FDFBF3; border-radius: 18px; padding: 18px; box-shadow: 0 10px 24px rgba(0,0,0,0.18); }
+  .cart-panel h2 { font-size: 19px; font-weight: 800; color: #3D6690; margin: 0 0 12px; }
+  .cart-line { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #E4DCC3; font-size: 13.5px; }
+  .cart-line .nm { font-weight: 700; color: #26374A; }
+  .cart-line .qy { color: #8A8A78; font-size: 11.5px; }
+  .cart-line .sub { font-weight: 800; color: #26374A; }
+  .total-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 2px solid #26374A; margin-top: 4px; }
+  .total-row .lbl { font-weight: 800; font-size: 15.5px; color: #26374A; }
+  .total-row .val { font-weight: 800; font-size: 21px; color: #3D6690; }
+
+  .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .pay-btn { padding: 12px 4px; border-radius: 10px; border: 2px solid #E4DCC3; background: #fff; font-weight: 800; font-size: 13px; color: #5A5A48; }
+  .pay-btn.selected { background: #3D6690; border-color: #3D6690; color: #fff; }
+
+  .charge-btn { width: 100%; background: #3D6690; color: #fff; border: none; border-radius: 12px; padding: 13px 0; font-weight: 800; font-size: 15px; margin-top: 16px; }
+  .charge-btn[disabled] { background: #C9D3DC; }
+  .clear-btn { width: 100%; background: transparent; color: #8A5A3A; border: none; font-weight: 700; font-size: 12.5px; padding: 8px 0 0; }
+  .hint { color: #8A8A78; font-size: 13px; margin: 14px 0; }
+
+  /* Receipt */
+  .receipt { max-width: 380px; margin: 30px auto; background: #FDFBF3; border-radius: 18px; padding: 24px 22px; box-shadow: 0 12px 28px rgba(0,0,0,0.2); }
+  .receipt .rname { text-align: center; font-weight: 800; font-size: 21px; color: #3D6690; }
+  .receipt .rsub { text-align: center; font-size: 12px; color: #8A8A78; margin-bottom: 10px; }
+  .receipt .rmeta { display: flex; justify-content: space-between; font-size: 11.5px; color: #5A5A48; margin-bottom: 10px; }
+  .receipt .rline { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; color: #26374A; }
+  .receipt .rrow { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px; color: #26374A; font-size: 14px; }
+  .receipt .rrow.bold { font-weight: 800; }
+  .receipt hr { border: none; border-top: 1px dashed #D8CFA9; margin: 10px 0; }
+  .receipt .thanks { text-align: center; font-size: 12.5px; color: #8A5A3A; font-weight: 700; margin-top: 14px; }
+
+  /* Sales log */
+  .sales-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 10px; margin-bottom: 16px; }
+  .sum-card { background: #FDFBF3; border-radius: 14px; padding: 12px 14px; box-shadow: 0 5px 12px rgba(0,0,0,0.12); }
+  .sum-card .k { font-size: 11.5px; color: #8A8A78; font-weight: 700; }
+  .sum-card .v { font-size: 19px; font-weight: 800; color: #3D6690; }
+  .order-item { background: #FDFBF3; border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; box-shadow: 0 5px 12px rgba(0,0,0,0.1); }
+  .order-item .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .order-item .oname { font-weight: 800; color: #26374A; font-size: 15px; }
+  .order-item .otime { font-size: 11px; color: #8A8A78; }
+  .order-item .odetail { font-size: 12.5px; color: #4A4230; margin-top: 4px; }
+  .order-item .otags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .tag { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #A9D3EA; color: #20425F; }
+  .tag.pay { background: #EADFAF; color: #6B4A20; }
+  .order-item .ototal { font-weight: 800; color: #3D6690; font-size: 15px; }
+  .empty { text-align: center; color: #DCEBF7; padding: 40px 10px; font-weight: 600; }
+  .clear-log { display: block; margin: 18px auto 0; background: transparent; border: none; color: #F3D9D9; font-weight: 700; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div class="logo">WUBBER</div>
+      <div style="color:#DCEBF7;font-size:12.5px;font-weight:700;">Register &middot; Pudding Cups</div>
+    </div>
+    <div class="headerRight">
+      <button class="pill" id="orderNumPill">Order #001</button>
+      <button class="pill" id="navOrderBtn">New Order</button>
+      <button class="pill" id="navSalesBtn">Sales Log</button>
+    </div>
+  </header>
+
+  <div id="orderView"></div>
+  <div id="receiptView" style="display:none;"></div>
+  <div id="salesView" style="display:none;"></div>
+</div>
+
+<script>
+(function () {
+  var FLAVORS = [
+    { id: 'classic', name: 'Classic Banana', price: 150, blurb: 'Fresh bananas, silky vanilla pudding, soft cookies & cream.', tone: '#EFE0A3', swirl: '#C9A227' },
+    { id: 'chocnut', name: 'Banana Chocnut', price: 170, blurb: 'Creamy banana pudding loaded with rich, nutty Chocnut.', tone: '#DCC7A1', swirl: '#7A4A2B' },
+    { id: 'caramel', name: 'Salted Caramel Crunch', price: 180, blurb: 'Sweet-salty caramel, creamy pudding, crispy cornflake crunch.', tone: '#E7B77A', swirl: '#B4692A' }
+  ];
+  var PAYMENTS = ['Cash', 'GCash', 'RCBC', 'GoTyme'];
+
+  var STORAGE_KEY = 'wubber_sales_log_v1';
+  var ORDERNUM_KEY = 'wubber_order_num_v1';
+
+  function loadSales() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+  function saveSales(list) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function loadOrderNum() {
+    try {
+      var n = parseInt(localStorage.getItem(ORDERNUM_KEY), 10);
+      return isNaN(n) ? 1 : n;
+    } catch (e) { return 1; }
+  }
+  function saveOrderNum(n) {
+    try { localStorage.setItem(ORDERNUM_KEY, String(n)); } catch (e) {}
+  }
+
+  var state = {
+    cart: {},
+    customerName: '',
+    delivery: 'Pickup',
+    address: '',
+    fulfillDate: '',
+    payment: 'Cash',
+    cash: '',
+    orderNum: loadOrderNum(),
+    view: 'order'
+  };
+
+  function peso(n) { return '\u20B1' + n.toFixed(2); }
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function cartLines() {
+    return FLAVORS.filter(function (f) { return state.cart[f.id]; }).map(function (f) {
+      var qty = state.cart[f.id];
+      return { id: f.id, name: f.name, price: f.price, qty: qty, subtotal: qty * f.price };
+    });
+  }
+  function cartTotal() {
+    return cartLines().reduce(function (s, l) { return s + l.subtotal; }, 0);
+  }
+
+  function cupSVG(tone, swirl) {
+    return '<svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<path d="M14 24 L18 56 Q32 61 46 56 L50 24 Z" fill="#C89A5B" stroke="#8A6636" stroke-width="1.5"/>' +
+      '<ellipse cx="32" cy="24" rx="18" ry="6" fill="' + tone + '" stroke="#8A6636" stroke-width="1.5"/>' +
+      '<path d="M20 22 Q26 16 32 21 Q38 16 44 22" fill="none" stroke="' + swirl + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s == null ? '' : s;
+    return d.innerHTML;
+  }
+
+  function renderOrderView() {
+    var lines = cartLines();
+    var total = cartTotal();
+    var cashNum = parseFloat(state.cash) || 0;
+    var change = cashNum - total;
+    var canCharge = lines.length > 0 && state.customerName.trim().length > 0 &&
+      (state.delivery === 'Pickup' || state.address.trim().length > 0) &&
+      state.fulfillDate.trim().length > 0 &&
+      cashNum >= total;
+
+    var html = '';
+    html += '<div class="grid">';
+    html += '<div>';
+    html += '<h1 class="title heading">What\'s your pick?</h1>';
+
+    html += '<div class="field-card">';
+    html += '<label class="label" for="custName">Order name</label>';
+    html += '<input type="text" id="custName" placeholder="Customer name" value="' + esc(state.customerName) + '" />';
+
+    html += '<label class="label" style="margin-top:12px;">Delivery method</label>';
+    html += '<div class="toggle-row">';
+    ['Pickup', 'Delivery'].forEach(function (d) {
+      html += '<button class="toggle-btn' + (state.delivery === d ? ' selected' : '') + '" data-delivery="' + d + '">' + d + '</button>';
+    });
+    html += '</div>';
+
+    if (state.delivery === 'Delivery') {
+      html += '<label class="label" style="margin-top:12px;" for="addr">Delivery address</label>';
+      html += '<textarea id="addr" placeholder="House / street, barangay, city">' + esc(state.address) + '</textarea>';
+    }
+
+    html += '<label class="label" style="margin-top:12px;" for="fulfillDate">' + (state.delivery === 'Delivery' ? 'Delivery date' : 'Pickup date') + '</label>';
+    html += '<input type="date" id="fulfillDate" value="' + esc(state.fulfillDate) + '" />';
+    html += '</div>'; // field-card
+
+    html += '<div class="flavors">';
+    FLAVORS.forEach(function (f) {
+      var qty = state.cart[f.id] || 0;
+      html += '<div class="flavor-card' + (qty ? ' has-qty' : '') + '">';
+      html += '<div class="flavor-top">' + cupSVG(f.tone, f.swirl) + '<div class="price-pill">' + peso(f.price) + '</div></div>';
+      html += '<h3>' + esc(f.name) + '</h3>';
+      html += '<p>' + esc(f.blurb) + '</p>';
+      if (qty === 0) {
+        html += '<button class="add-btn" data-add="' + f.id + '">Add to order</button>';
+      } else {
+        html += '<div class="qty-row">';
+        html += '<button class="qty-btn qty-minus" data-remove="' + f.id + '">\u2212</button>';
+        html += '<span style="font-weight:800;font-size:15px;">' + qty + '</span>';
+        html += '<button class="qty-btn qty-plus" data-add="' + f.id + '">+</button>';
+        html += '</div>';
+      }
+      html += '</div>';
+    });
+    html += '</div>'; // flavors
+    html += '</div>'; // left col
+
+    html += '<div class="cart-panel sticky">';
+    html += '<h2 class="heading">Current order</h2>';
+    if (lines.length === 0) {
+      html += '<p class="hint">No cups added yet. Tap a flavor to start the order.</p>';
+    } else {
+      lines.forEach(function (l) {
+        html += '<div class="cart-line"><div><div class="nm">' + esc(l.name) + '</div><div class="qy">' + l.qty + ' &times; ' + peso(l.price) + '</div></div><div class="sub">' + peso(l.subtotal) + '</div></div>';
+      });
+    }
+    html += '<div class="total-row"><span class="lbl">Total</span><span class="val">' + peso(total) + '</span></div>';
+
+    html += '<label class="label" style="margin-top:12px;">Payment method</label>';
+    html += '<div class="pay-grid">';
+    PAYMENTS.forEach(function (p) {
+      html += '<button class="pay-btn' + (state.payment === p ? ' selected' : '') + '" data-payment="' + p + '">' + p + '</button>';
+    });
+    html += '</div>';
+
+    html += '<label class="label" style="margin-top:12px;" for="cashInput">Cash / amount received</label>';
+    html += '<input type="text" inputmode="decimal" id="cashInput" placeholder="0.00" value="' + esc(state.cash) + '" />';
+
+    html += '<div class="total-row" style="border-top:none;padding-top:8px;"><span class="lbl" style="font-size:13.5px;">Change</span><span style="font-weight:800;color:' + (change < 0 ? '#B34545' : '#3A8F5C') + ';font-size:15px;">' + peso(Math.max(change, 0) || 0) + '</span></div>';
+
+    html += '<button class="charge-btn" id="chargeBtn"' + (canCharge ? '' : ' disabled') + '>Charge ' + (lines.length ? peso(total) : '') + '</button>';
+    if (lines.length > 0) {
+      html += '<button class="clear-btn" id="clearBtn">Clear order</button>';
+    }
+    html += '</div>'; // cart-panel
+    html += '</div>'; // grid
+
+    document.getElementById('orderView').innerHTML = html;
+    wireOrderView();
+  }
+
+  function wireOrderView() {
+    var root = document.getElementById('orderView');
+    root.querySelectorAll('[data-add]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-add');
+        state.cart[id] = (state.cart[id] || 0) + 1;
+        renderOrderView();
+      });
+    });
+    root.querySelectorAll('[data-remove]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-remove');
+        if (state.cart[id]) {
+          state.cart[id] -= 1;
+          if (state.cart[id] <= 0) delete state.cart[id];
+        }
+        renderOrderView();
+      });
+    });
+    root.querySelectorAll('[data-delivery]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.delivery = btn.getAttribute('data-delivery');
+        renderOrderView();
+      });
+    });
+    root.querySelectorAll('[data-payment]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.payment = btn.getAttribute('data-payment');
+        renderOrderView();
+      });
+    });
+    var nameInput = document.getElementById('custName');
+    if (nameInput) {
+      nameInput.addEventListener('input', function () {
+        state.customerName = nameInput.value;
+        var chargeBtn = document.getElementById('chargeBtn');
+        // lightweight revalidation without full re-render (keeps focus)
+        var lines = cartLines();
+        var total = cartTotal();
+        var cashNum = parseFloat(state.cash) || 0;
+        var canCharge = lines.length > 0 && state.customerName.trim().length > 0 &&
+          (state.delivery === 'Pickup' || state.address.trim().length > 0) &&
+          state.fulfillDate.trim().length > 0 &&
+          cashNum >= total;
+        if (chargeBtn) chargeBtn.disabled = !canCharge;
+      });
+    }
+    var addrInput = document.getElementById('addr');
+    if (addrInput) {
+      addrInput.addEventListener('input', function () {
+        state.address = addrInput.value;
+        var chargeBtn = document.getElementById('chargeBtn');
+        var lines = cartLines();
+        var total = cartTotal();
+        var cashNum = parseFloat(state.cash) || 0;
+        var canCharge = lines.length > 0 && state.customerName.trim().length > 0 &&
+          state.address.trim().length > 0 && state.fulfillDate.trim().length > 0 && cashNum >= total;
+        if (chargeBtn) chargeBtn.disabled = !canCharge;
+      });
+    }
+    var fulfillDateInput = document.getElementById('fulfillDate');
+    if (fulfillDateInput) {
+      fulfillDateInput.addEventListener('input', function () {
+        state.fulfillDate = fulfillDateInput.value;
+        var chargeBtn = document.getElementById('chargeBtn');
+        var lines = cartLines();
+        var total = cartTotal();
+        var cashNum = parseFloat(state.cash) || 0;
+        var canCharge = lines.length > 0 && state.customerName.trim().length > 0 &&
+          (state.delivery === 'Pickup' || state.address.trim().length > 0) &&
+          state.fulfillDate.trim().length > 0 && cashNum >= total;
+        if (chargeBtn) chargeBtn.disabled = !canCharge;
+      });
+    }
+    var cashInput = document.getElementById('cashInput');
+    if (cashInput) {
+      cashInput.addEventListener('input', function () {
+        state.cash = cashInput.value;
+        renderOrderView();
+        var el = document.getElementById('cashInput');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      });
+    }
+    var chargeBtn = document.getElementById('chargeBtn');
+    if (chargeBtn) chargeBtn.addEventListener('click', charge);
+    var clearBtn = document.getElementById('clearBtn');
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      state.cart = {};
+      renderOrderView();
+    });
+  }
+
+  function charge() {
+    var lines = cartLines();
+    var total = cartTotal();
+    var cashNum = parseFloat(state.cash) || 0;
+    if (lines.length === 0 || !state.customerName.trim()) return;
+    if (state.delivery === 'Delivery' && !state.address.trim()) return;
+    if (!state.fulfillDate.trim()) return;
+    if (cashNum < total) return;
+
+    var order = {
+      num: state.orderNum,
+      name: state.customerName.trim(),
+      delivery: state.delivery,
+      address: state.delivery === 'Delivery' ? state.address.trim() : '',
+      fulfillDate: state.fulfillDate,
+      payment: state.payment,
+      lines: lines,
+      total: total,
+      cash: cashNum,
+      change: cashNum - total,
+      time: new Date().toISOString()
+    };
+
+    var all = loadSales();
+    all.unshift(order);
+    saveSales(all);
+
+    state.orderNum += 1;
+    saveOrderNum(state.orderNum);
+
+    renderReceipt(order);
+
+    state.cart = {};
+    state.customerName = '';
+    state.delivery = 'Pickup';
+    state.address = '';
+    state.fulfillDate = '';
+    state.payment = 'Cash';
+    state.cash = '';
+
+    document.getElementById('orderNumPill').textContent = 'Order #' + String(state.orderNum).padStart(3, '0');
+    showView('receipt');
+  }
+
+  function renderReceipt(order) {
+    var t = new Date(order.time);
+    var html = '<div class="receipt">';
+    html += '<div class="rname heading">WUBBER</div>';
+    html += '<div class="rsub">Pudding Cups</div>';
+    html += '<div class="rmeta"><span>Order #' + String(order.num).padStart(3, '0') + '</span><span>' + t.toLocaleDateString() + ' ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span></div>';
+    html += '<hr/>';
+    html += '<div class="rline" style="font-weight:800;">' + esc(order.name) + '</div>';
+    html += '<div class="rline" style="color:#8A8A78;">' + order.delivery + (order.address ? ' &middot; ' + esc(order.address) : '') + '</div>';
+    html += '<div class="rline" style="color:#8A8A78;">' + (order.delivery === 'Delivery' ? 'Deliver on ' : 'Pick up on ') + fmtDate(order.fulfillDate) + '</div>';
+    html += '<hr/>';
+    order.lines.forEach(function (l) {
+      html += '<div class="rline"><span>' + l.qty + ' &times; ' + esc(l.name) + '</span><span style="font-weight:700;">' + peso(l.subtotal) + '</span></div>';
+    });
+    html += '<hr/>';
+    html += '<div class="rrow bold"><span>Total</span><span>' + peso(order.total) + '</span></div>';
+    html += '<div class="rrow"><span>Payment</span><span>' + order.payment + '</span></div>';
+    html += '<div class="rrow"><span>Cash</span><span>' + peso(order.cash) + '</span></div>';
+    html += '<div class="rrow"><span>Change</span><span>' + peso(order.change) + '</span></div>';
+    html += '<div class="thanks">Thanks for picking Wubber! \uD83C\uDF6E</div>';
+    html += '<button class="charge-btn" id="newSaleBtn">Start new order</button>';
+    html += '</div>';
+    document.getElementById('receiptView').innerHTML = html;
+    document.getElementById('newSaleBtn').addEventListener('click', function () {
+      renderOrderView();
+      showView('order');
+    });
+  }
+
+  function renderSalesView() {
+    var all = loadSales();
+    var totalRevenue = all.reduce(function (s, o) { return s + o.total; }, 0);
+    var byPayment = {};
+    PAYMENTS.forEach(function (p) { byPayment[p] = 0; });
+    all.forEach(function (o) { byPayment[o.payment] = (byPayment[o.payment] || 0) + o.total; });
+
+    var html = '<h1 class="title heading">Sales log</h1>';
+    html += '<div class="sales-summary">';
+    html += '<div class="sum-card"><div class="k">Total sales</div><div class="v">' + peso(totalRevenue) + '</div></div>';
+    html += '<div class="sum-card"><div class="k">Orders</div><div class="v">' + all.length + '</div></div>';
+    PAYMENTS.forEach(function (p) {
+      html += '<div class="sum-card"><div class="k">' + p + '</div><div class="v">' + peso(byPayment[p] || 0) + '</div></div>';
+    });
+    html += '</div>';
+
+    if (all.length === 0) {
+      html += '<div class="empty">No sales recorded yet. Charge an order to see it here.</div>';
+    } else {
+      all.forEach(function (o) {
+        var t = new Date(o.time);
+        var itemsSummary = o.lines.map(function (l) { return l.qty + '\u00d7 ' + l.name; }).join(', ');
+        html += '<div class="order-item">';
+        html += '<div class="top"><span class="oname">' + esc(o.name) + ' &middot; #' + String(o.num).padStart(3, '0') + '</span><span class="otime">' + t.toLocaleDateString() + ' ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span></div>';
+        html += '<div class="odetail">' + esc(itemsSummary) + '</div>';
+        if (o.delivery === 'Delivery' && o.address) {
+          html += '<div class="odetail">Deliver to: ' + esc(o.address) + '</div>';
+        }
+        html += '<div class="otags"><span class="tag">' + o.delivery + '</span><span class="tag pay">' + o.payment + '</span><span class="tag">' + fmtDate(o.fulfillDate) + '</span></div>';
+        html += '<div style="display:flex;justify-content:flex-end;margin-top:6px;"><span class="ototal">' + peso(o.total) + '</span></div>';
+        html += '</div>';
+      });
+      html += '<button class="clear-log" id="clearLogBtn">Clear sales log</button>';
+    }
+
+    document.getElementById('salesView').innerHTML = html;
+    var clearLogBtn = document.getElementById('clearLogBtn');
+    if (clearLogBtn) {
+      clearLogBtn.addEventListener('click', function () {
+        if (confirm('Clear all recorded sales? This cannot be undone.')) {
+          saveSales([]);
+          renderSalesView();
+        }
+      });
+    }
+  }
+
+  function showView(v) {
+    state.view = v;
+    document.getElementById('orderView').style.display = v === 'order' ? '' : 'none';
+    document.getElementById('receiptView').style.display = v === 'receipt' ? '' : 'none';
+    document.getElementById('salesView').style.display = v === 'sales' ? '' : 'none';
+    document.getElementById('navOrderBtn').classList.toggle('active', v === 'order' || v === 'receipt');
+    document.getElementById('navSalesBtn').classList.toggle('active', v === 'sales');
+  }
+
+  document.getElementById('navOrderBtn').addEventListener('click', function () {
+    renderOrderView();
+    showView('order');
+  });
+  document.getElementById('navSalesBtn').addEventListener('click', function () {
+    renderSalesView();
+    showView('sales');
+  });
+
+  document.getElementById('orderNumPill').textContent = 'Order #' + String(state.orderNum).padStart(3, '0');
+  renderOrderView();
+  showView('order');
+})();
+</script>
+</body>
+</html>
